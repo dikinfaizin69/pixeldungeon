@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PixelDungeon</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#1a0a2e;color:#e2e8f0;min-height:100vh;text-align:center}
+.c{max-width:800px;margin:0 auto;padding:2rem}
+h1{font-size:2.5rem;background:linear-gradient(135deg,#e040fb,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.5rem}
+.sub{color:#94a3b8;margin-bottom:2rem}
+canvas{border:2px solid #e040fb;border-radius:12px;background:#0d0520;display:block;margin:0 auto;cursor:pointer}
+.info{display:flex;justify-content:center;gap:2rem;margin:1rem 0;font-size:1.2rem}
+.info span{color:#e040fb;font-weight:bold}
+.start-btn{margin-top:1rem;padding:12px 32px;background:#e040fb;color:#fff;border:none;border-radius:8px;font-size:1.1rem;cursor:pointer}
+.footer{margin-top:2rem;color:#475569;font-size:0.85rem}
+</style></head><body>
+<div class="c">
+<h1>PixelDungeon</h1>
+<p class="sub">Tap or press Space to jump over obstacles!</p>
+<div class="info">Score: <span id="score">0</span> | Best: <span id="best">0</span></div>
+<canvas id="game" width="600" height="300"></canvas>
+<button class="start-btn" onclick="startGame()">Start Game</button>
+<p class="footer">Built with MiMo AI · Powered by MiMo AI</p>
+</div>
+<script>
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+let player={x:50,y:250,w:30,h:30,vy:0,jumping:false};
+let obstacles=[],score=0,best=0,gameOver=false,running=false,speed=4;
+function startGame(){
+  player.y=250;player.vy=0;obstacles=[];score=0;gameOver=false;running=true;speed=4;
+  document.getElementById("score").textContent=0;
+  requestAnimationFrame(loop);
+}
+function loop(){
+  if(!running)return;
+  ctx.clearRect(0,0,600,300);
+  // Ground
+  ctx.fillStyle="#1a1a2e";ctx.fillRect(0,280,600,20);
+  // Player
+  player.vy+=0.8;player.y+=player.vy;
+  if(player.y>250){player.y=250;player.vy=0;player.jumping=false;}
+  ctx.fillStyle="#e040fb";ctx.fillRect(player.x,player.y,player.w,player.h);
+  // Eyes
+  ctx.fillStyle="#fff";ctx.fillRect(player.x+8,player.y+8,6,6);ctx.fillRect(player.x+18,player.y+8,6,6);
+  // Obstacles
+  if(Math.random()<0.02)obstacles.push({x:600,y:250,w:20+Math.random()*20,h:30+Math.random()*30});
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o=obstacles[i];o.x-=speed;
+    ctx.fillStyle="#ff5722";ctx.fillRect(o.x,o.y-o.h,o.w,o.h);
+    // Collision
+    if(player.x+player.w>o.x&&player.x<o.x+o.w&&player.y+player.h>o.y-o.h){
+      gameOver=true;running=false;
+      if(score>best)best=score;
+      document.getElementById("best").textContent=best;
+      ctx.fillStyle="rgba(0,0,0,0.7)";ctx.fillRect(0,0,600,300);
+      ctx.fillStyle="#e040fb";ctx.font="bold 36px sans-serif";ctx.textAlign="center";ctx.fillText("Game Over!",300,140);
+      ctx.font="20px sans-serif";ctx.fillText("Score: "+score,300,180);ctx.fillText("Click to restart",300,210);
+      return;
+    }
+    if(o.x+o.w<0){obstacles.splice(i,1);score++;speed+=0.1;document.getElementById("score").textContent=score;}
+  }
+  requestAnimationFrame(loop);
+}
+function jump(){if(!player.jumping&&running){player.vy=-12;player.jumping=true;}}
+canvas.addEventListener("click",()=>{if(gameOver){gameOver=false;startGame();}else jump();});
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(gameOver){gameOver=false;startGame();}else jump();}});
+</script></body></html>
